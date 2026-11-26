@@ -11,9 +11,10 @@
   function btnKind(el) { return Object.keys(BTN_SET).find(c => el.classList.contains(c)); }
   function setBtnState(el, state) {
     const bg = el.querySelector('.btn-bg'); if (!bg) return;
-    bg.src = A.url(`ui/buttons/${BTN_SET[btnKind(el)]}-${state}`);
+    bg.src = A.url(`ui/buttons/${BTN_SET[btnKind(el)]}-${state === 'disabled' ? 'disabled' : 'idle'}`);   // hover/press art has slightly different proportions and made the label jump
   }
   function initButtons() {
+    document.addEventListener('pointerdown', () => handOff(), true);
     document.querySelectorAll('.big-btn, .mid-btn, .icon-btn').forEach(el => {
       if (el.classList.contains('icon-btn') && !el.querySelector('.btn-bg')) {
         const bg = document.createElement('img'); bg.className = 'btn-bg fill'; bg.alt = '';
@@ -47,7 +48,8 @@
     const row1 = o => `<span class="gt-sn">Snake</span> and ${ladderL(o)}<span class="gt-ad">adder</span>`;
     return `<img class="gt-snake gt-l" src="${A.url('snakes/python/head-content')}" alt="">` +
       `<img class="gt-snake gt-r" src="${A.url('snakes/sea-krait/head-content')}" alt="">` +
-      `<b class="gt-badge gt-pl" aria-hidden="true">+</b><b class="gt-badge gt-mi" aria-hidden="true">−</b>` +
+      `<b class="gt-badge gt-pl" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3.5v13M3.5 10h13" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg></b>` +
+      `<b class="gt-badge gt-mi" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3.5 10h13" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg></b>` +
       `<span class="gt-row gt-1" aria-hidden="true"><i>${row1(true)}</i><b>${row1(false)}</b></span>` +
       `<span class="gt-row gt-2" aria-hidden="true"><i>Integer Version</i><b>Integer Version</b></span>`;
   }
@@ -66,11 +68,46 @@
       }
     });
   }
+  /* ---------- hand nudge: one pointing hand, same size, style and motion everywhere ----------
+     It sits under the thing to press (or above it when there is no room below) and taps until the player acts. */
+  let handTimer = null;
+  function handOff() {
+    if (handTimer) { handTimer.kill(); handTimer = null; }
+    const h = $('ui-hand'); if (!h) return;
+    gsap.killTweensOf(h); gsap.set(h, { opacity: 0 }); h.classList.remove('on');
+  }
+  function hand(target, delay = 2.5) {
+    handOff();
+    handTimer = gsap.delayedCall(delay, () => {
+      const el = typeof target === 'string' ? $(target) : target;
+      if (!el || !el.isConnected) return;
+      if (el.offsetParent === null) return;                   // hidden element: nothing to point at
+      const r = el.getBoundingClientRect();
+      const st = $('stage').getBoundingClientRect(), k = ISL.layout.scale, H = ISL.layout.stage.h;
+      let h = $('ui-hand');
+      if (!h) { h = document.createElement('div'); h.id = 'ui-hand'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<span></span>'; $('stage').appendChild(h); }
+      const below = (r.bottom - st.top) / k + 74 < H;
+      h.dataset.dir = below ? 'up' : 'down';
+      h.firstChild.textContent = below ? '👆' : '👇';
+      gsap.set(h, { x: (r.left + r.width / 2 - st.left) / k, y: below ? (r.bottom - st.top) / k - 14 : (r.top - st.top) / k + 14, xPercent: -50, yPercent: below ? 0 : -100, opacity: 0 });
+      h.classList.add('on');
+      gsap.to(h, { opacity: 1, duration: 0.25 });
+    });
+  }
   function setCardPos(who, n, pop = true) {
+    progress(who, n);
     const v = $('card-' + who).querySelector('.card-pos-val');
     v.textContent = fmt(n);
     v.classList.toggle('neg', n < 0); v.classList.toggle('pos', n > 0);
     if (pop) gsap.fromTo(v, { scale: 1.5 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
+  }
+
+  /* ---------- progress to the goal (−50 … +50) ---------- */
+  function progress(who, n) {
+    const d = document.querySelector('#progress .pg-dot.' + (who === 'student' ? 's' : 'c')); if (!d) return;
+    gsap.to(d, { left: ((Math.max(-50, Math.min(50, n)) + 50) / 100 * 100) + '%', duration: 0.5, ease: 'power2.out' });
+    const f = document.querySelector('#progress .pg-fill');
+    if (f && who === 'student') gsap.to(f, { width: ((Math.max(-50, Math.min(50, n)) + 50)) + '%', duration: 0.5, ease: 'power2.out' });
   }
 
   /* ---------- 3D dice ----------
@@ -177,12 +214,12 @@
   function rollReady(on, onNudge, m = 'roll') {
     const btn = $('btn-roll');
     mode = on ? m : null; nudgeCb = onNudge || null;
-    btn.classList.toggle('ready', on);
+    handOff();
+    btn.classList.toggle('ready', on && m !== 'pick');
     btn.classList.toggle('small-label', on && m === 'pick');
-    $('tray').classList.toggle('ready', on && m === 'roll');
-    const arrow = $('roll-nudge');
-    arrow.classList.remove('on', 'loop');
-    if (on && m === 'roll') arrow.classList.add('loop');   // your turn: the arrow bounces over Roll straight away
+    btn.classList.toggle('is-info', on && m === 'pick');   // "Tap a square" is an instruction, not a button
+    $('roll-nudge').classList.remove('on', 'loop');
+    if (on && m === 'roll') hand(btn, 1.2);                 // your turn: a tapping hand points at Roll
     gsap.killTweensOf(btn, 'scale,rotation');
     gsap.killTweensOf(['#die-sign', '#die-num'], 'y');
     gsap.set(btn, { scale: 1, rotation: 0 });
@@ -190,7 +227,7 @@
     btn.querySelector('.btn-label').textContent = on ? ({ hop: 'Hop!', go: 'Go!', pick: 'Tap a square' }[m] || 'Roll!') : (ISL.game.G.turn === 'student' ? 'Roll!' : 'Wait…');
     btn.setAttribute('aria-label', on ? ({ hop: 'Hop', go: 'Go — land on the picked square' }[m] || 'Roll the dice') : 'Roll the dice');
     if (!on) { if (nudgeCall) { nudgeCall.kill(); nudgeCall = null; } return; }
-    gsap.to(btn, { scale: 1.05, duration: 0.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    if (m !== 'pick') gsap.to(btn, { scale: 1.05, duration: 0.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     poke();
   }
   /** Restart the idle timer (called on every hop so the nudge only fires when the player stalls). */
@@ -203,14 +240,12 @@
   }
   function nudge() {
     const btn = $('btn-roll');
-    gsap.fromTo(btn, { rotation: 0 }, { keyframes: { rotation: [0, -7, 7, -5, 4, -2, 0] }, duration: 0.6, ease: 'none' });
+    if (mode !== 'pick') gsap.fromTo(btn, { rotation: 0 }, { keyframes: { rotation: [0, -7, 7, -5, 4, -2, 0] }, duration: 0.6, ease: 'none' });
     if (mode === 'hop' || mode === 'go' || mode === 'pick') {
       const p = $(mode === 'hop' ? 'hop-prompt' : 'pick-prompt');
       if (p) { p.classList.remove('bounce'); void p.offsetWidth; p.classList.add('bounce'); }
     } else {
       gsap.fromTo(['#die-sign', '#die-num'], { y: 0 }, { y: -20, duration: 0.16, yoyo: true, repeat: 1, stagger: 0.08, ease: 'power2.out' });
-      const arrow = $('roll-nudge');
-      arrow.classList.remove('on'); void arrow.offsetWidth; arrow.classList.add('on');
     }
     ISL.audio.play('nudge');
   }
@@ -294,6 +329,6 @@
   ISL.ui = {
     initButtons, enable, setBtnState, setTurn, setCardPos,
     buildDice, sizeDice, rollDice, setFace, toast, wait, rollReady, poke, setStars, titleHTML,
-    hopPrompt, hideHopPrompt, nextSquare
+    hopPrompt, hideHopPrompt, nextSquare, hand, handOff
   };
 })(window.ISL);

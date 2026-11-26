@@ -83,6 +83,7 @@
     pose.src = A.url('tokens/student-poses/' + st.pose);
     pose.dataset.pose = st.pose;
     $('coach-next').style.display = st.next ? '' : 'none';
+    if (st.next) UI.hand('coach-next', 3.5);
     $('coach-hint').style.display = st.roll ? '' : 'none';
     if (st.next) $('coach-next').querySelector('.btn-label').textContent = st.next;
     $('coach').classList.toggle('rolling', !!st.roll);

@@ -34,15 +34,17 @@
   /** delay: hold the entrance until a covering wave starts to pass */
   function openStart(delay = 0) {
     setScreen('start');
-    gsap.killTweensOf(['#start-logo', '#start-student', '#start-computer', '#start-tagline', '#btn-play', '#btn-howto']);
+    gsap.killTweensOf(['#start-logo', '#start-student', '#start-computer', '#start-tagline', '#btn-play']);
     $('screen-start').classList.add('open');
     const tl = gsap.timeline({ delay });
     tl.fromTo('#start-logo', { y: -60, opacity: 0, scale: 0.8 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.8)' })
       .fromTo('#start-student', { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.3)
       .fromTo('#start-computer', { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.4)
       .fromTo('#start-tagline', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 }, 0.6)
-      .fromTo(['#btn-play', '#btn-howto'], { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(2.2)' }, 0.7);
+      .fromTo(['#btn-play'], { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(2.2)' }, 0.7);
     AU.music('loop', 3);   // the intro cue hands over to the calm island loop
+    gsap.delayedCall(delay + 1.2, () => { if (document.body.dataset.screen === 'start') { ISL.voice.stop(); ISL.voice.say('title'); } });
+    UI.hand('btn-play', delay + 3.2);
     gsap.to('#start-student', { y: -10, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: delay + 1 });
     gsap.to('#start-computer', { y: -10, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: delay + 1.2 });
   }
@@ -56,12 +58,10 @@
     if (ISL.tutorial.active && !tutorial) ISL.tutorial.finish(false);
     if (tutorial) ISL.tutorial.run(); else ISL.game.start();
   }
-  const startGame = () => transition(() => enterGame(false));          // the rules were just read; the live tutorial is optional (How to play)
+  const startGame = () => transition(() => enterGame(true));           // every new game starts with the live tutorial (it has a Skip button)
   const startTutorial = () => transition(() => enterGame(true));
   function introBoard() {
     gsap.fromTo('#board-wrap', { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.4)' });
-    gsap.fromTo('.snake-head', { scale: 0 }, { scale: 1, duration: 0.45, stagger: 0.06, ease: 'back.out(2.5)', delay: 0.3 });
-    gsap.fromTo('.value-tag', { scale: 0 }, { scale: 1, duration: 0.35, stagger: 0.03, ease: 'back.out(2.5)', delay: 0.5 });
     gsap.fromTo(['#topbar', '#card-student', '#card-computer', '#numberline', '#equation', '#tray', '#btn-roll'], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.04, delay: 0.2 });
   }
 
@@ -75,6 +75,7 @@
     document.querySelectorAll('.rules-slide').forEach((s, k) => s.classList.toggle('on', k === slide));
     document.querySelectorAll('#rules-dots i').forEach((d, k) => d.classList.toggle('on', k === slide));
     $('rules-prev').style.visibility = slide === 0 ? 'hidden' : 'visible';
+    UI.hand('rules-next', 3);
     ISL.voice.stop(); ISL.voice.say(slide === 0 ? ['rules_intro', RULE_LINES[0]] : RULE_LINES[slide]);
   }
   function openRules(mode) {
@@ -94,7 +95,7 @@
   function closeRules() { ISL.voice.stop(); show('screen-rules', false); if (paused && document.body.dataset.screen === 'game') show('screen-pause', true); rulesMode = null; }
   function rulesNext() {
     if (slide < RULE_LINES.length - 1) return setSlide(slide + 1);
-    if (rulesMode === 'start') { rulesMode = null; show('screen-rules', false); startGame(); }
+    if (rulesMode === 'start') { rulesMode = null; show('screen-rules', false); startTutorial(); }
     else if (rulesMode === 'howto') { rulesMode = null; ISL.voice.stop(); show('screen-rules', false); startTutorial(); }   // rules first, then the live walkthrough
     else closeRules();
   }
@@ -159,6 +160,7 @@
     setScreen('tap');
     const scr = $('screen-tap'); scr.classList.add('open');
     ISL.hero.play($('tap-logo'));
+    UI.hand('btn-tap', 3.2);
     const bub = $('tap-bubbles');
     for (let i = 0; i < 18; i++) {
       const b = document.createElement('i'), sz = 14 + Math.random() * 40;
@@ -174,7 +176,7 @@
       gsap.to(scr, { opacity: 0, duration: 0.35, onComplete: () => { scr.classList.remove('open'); scr.style.opacity = ''; ISL.hero.stop(); bub.innerHTML = ''; } });
       go();
     };
-    scr.addEventListener('pointerdown', start, { once: true });
+    $('btn-tap').addEventListener('pointerdown', start, { once: true });   // only the button starts it, not a click anywhere
     window.addEventListener('keydown', function k(e) { if (e.code === 'Space' || e.code === 'Enter') { window.removeEventListener('keydown', k); start(e); } });
   }
 
@@ -205,21 +207,18 @@
 
     // wire buttons
     $('btn-play').addEventListener('click', () => openRules('start'));
-    $('btn-howto').addEventListener('click', () => openRules('howto'));
     $('btn-rules').addEventListener('click', () => openRules('pause'));
     $('btn-help').addEventListener('click', () => openRules('howto'));
     $('rules-close').addEventListener('click', closeRules);
     $('rules-next').addEventListener('click', rulesNext);
     $('rules-prev').addEventListener('click', () => setSlide(slide - 1));
     $('btn-pause').addEventListener('click', () => pauseGame(true));
+    $('btn-back').addEventListener('click', () => pauseGame(true));   // Back opens the menu: Resume, Restart or Home
     $('btn-resume').addEventListener('click', () => pauseGame(false));
-    $('btn-restart').addEventListener('click', () => transition(() => enterGame(false)));
+    $('btn-restart').addEventListener('click', () => transition(() => enterGame(true)));
     $('btn-home').addEventListener('click', goHome);
-    $('btn-again').addEventListener('click', () => transition(() => enterGame(false)));
+    $('btn-again').addEventListener('click', () => transition(() => enterGame(true)));
     $('btn-win-home').addEventListener('click', goHome);
-    const musicIcon = () => { $('btn-music').classList.toggle('off', !AU.musicOn); };
-    musicIcon();
-    $('btn-music').addEventListener('click', () => { AU.toggleMusic(); musicIcon(); });
     window.addEventListener('keydown', e => {
       if (e.code !== 'Escape' || document.body.dataset.screen !== 'game' || busy) return;
       if (rulesOpen()) { if (document.body.dataset.screen === 'game') closeRules(); }   // Esc closes the rules sheet instead of un-pausing underneath it
@@ -227,6 +226,12 @@
     });
 
     // minimise / switch tab: a game in progress pauses itself (menu up, music and voice frozen); other screens just go quiet
+    const goQuiet = () => {
+      if (document.body.dataset.screen === 'game' && !paused && !busy) pauseGame(true);
+      else if (!paused) { AU.pause(); ISL.voice.pause(); }
+    };
+    window.addEventListener('blur', goQuiet);                       // another window took focus
+    window.addEventListener('focus', () => { if (!paused && !document.hidden) { AU.resume(); ISL.voice.resume(); } });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (document.body.dataset.screen === 'game' && !paused && !busy) pauseGame(true);

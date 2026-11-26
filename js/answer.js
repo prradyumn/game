@@ -31,7 +31,7 @@
   }
 
   /* ---------- picking UI ---------- */
-  const WAIT = 3;   // seconds a wrong pick stays before the hint
+  const WAIT = 2;   // seconds a wrong pick stays before the hint
   const S = { active: false, sel: null, start: 0, dest: 0, dragging: false, resolve: null, token: null, timer: null };
   function cancelTimer() { if (S.timer) { S.timer.kill(); S.timer = null; } }
   function boardPoint(cx, cy) {
@@ -80,9 +80,10 @@
     if (!S.resolve) return;
     if (S.timer && S.timing === n) return;      // same square tapped again: keep the countdown going
     cancelTimer(); S.timing = n;
+    const w = n === S.dest ? 0.45 : WAIT;       // a right pick is confirmed almost at once; a wrong one gets a short moment to change its mind
     setPrompt(`You landed on ${P(n)} <small>Are you sure? I am checking</small><i class="pp-bar"></i>`, 'ask');
-    gsap.fromTo('#pick-prompt .pp-bar', { scaleX: 1 }, { scaleX: 0, duration: WAIT, ease: 'none' });
-    S.timer = gsap.delayedCall(WAIT, () => { S.timer = null; if (S.sel === n) settle(n); });
+    gsap.fromTo('#pick-prompt .pp-bar', { scaleX: 1 }, { scaleX: 0, duration: w, ease: 'none' });
+    S.timer = gsap.delayedCall(w, () => { S.timer = null; if (S.sel === n) settle(n); });
   }
   /** Floating arrow over the explorer's ghost: which way the right square is. */
   function dirArrow(dir) {
@@ -134,7 +135,7 @@
   function clearPath() { document.querySelectorAll('.path-glow').forEach(el => el.remove()); }
 
   let nudgeVoice = null;
-  function onNudge() {}   // feedback is spoken once, right when it appears; the idle nudge only wiggles the button
+  function onNudge() { if (S.token && S.active) ISL.ui.hand(S.token.el, 0); }   // feedback is spoken once; if the player stalls a hand points at the explorer
 
   /* pointer: tap a square, or press on the explorer and drag its ghost */
   function onDown(e) {
@@ -196,7 +197,7 @@
     clearPick();
     ISL.ui.rollReady(true, onNudge, 'pick');
     ISL.ui.enable($('btn-roll'), false);
-    setPrompt(`You rolled ${P(roll)}. Where will you land? <small>Tap that square, or drag your explorer there</small>`, 'ask');
+    setPrompt(`You rolled ${P(roll)}: move <b>${Math.abs(roll)}</b> square${Math.abs(roll) === 1 ? '' : 's'} ${roll > 0 ? 'forward' : 'backward'}. <small>Tap the square where you land, or drag your explorer there</small>`, 'ask');
     nudgeVoice = null; const spokenHints = new Set();
     if (narrate && !ISL.game.G.pickTold) { ISL.game.G.pickTold = true; VO.say('pick_square'); }   // spoken once; the on-screen prompt carries every later turn
     let tries = 0;
@@ -211,13 +212,13 @@
           const h = $('pick-cell'); if (h) h.classList.add('right');
           const c = dest === 0 ? B.anchor(0, 0) : B.center(dest);
           ISL.fx.sparkles(c.x, c.y - 30, 10, undefined, 70);
-          await guard(ISL.ui.wait(0.5));
+          await guard(ISL.ui.wait(0.15));
           if (land) land();                        // the explorer is already standing there: no hop back and forth
           const g = $('pick-ghost'); if (g) gsap.to(g, { opacity: 0, duration: 0.25 });
           gsap.to(token.el, { opacity: 1, duration: 0.25 });
           highlight(null); clearPath();
           if (narrate) VO.say(['land_on', window.VOICE_NUM.numId(dest), 'good_job']);
-          await guard(ISL.ui.wait(0.6));
+          await guard(ISL.ui.wait(0.3));
           return { tries: tries + 1, together: false };
         }
         tries++;

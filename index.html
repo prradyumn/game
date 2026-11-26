@@ -22,6 +22,9 @@
       <section id="screen-game" class="screen">
 
         <div id="topbar" class="abs">
+          <button class="icon-btn" id="btn-back" aria-label="Back">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 12 18 32l20 20" fill="none" stroke="#2b1550" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 12 18 32l20 20" fill="none" stroke="#ffc531" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <button class="icon-btn" id="btn-pause" aria-label="Pause"><img src="assets/ui/icons/pause.webp" alt=""></button>
         </div>
 
@@ -80,6 +83,15 @@
           <img class="fill btn-bg" src="assets/ui/buttons/large-idle.webp" alt="">
           <span class="btn-label">Roll!</span>
         </button>
+        <div id="progress" class="abs" aria-label="Progress to +50">
+          <div class="pg-label">Goal: reach <b>+50</b> first</div>
+          <div class="pg-track"><i class="pg-fill"></i><u class="pg-zero"></u><b class="pg-dot c"></b><b class="pg-dot s"></b>
+            <span class="pg-end l">−50</span><span class="pg-end z">0</span><span class="pg-end r">+50</span></div>
+        </div>
+        <div id="legend" class="abs">
+          <span><i class="lg lad">+22</i> Ladder tag: move forward that many</span>
+          <span><i class="lg snk">−20</i> Snake tag: slide back that many</span>
+        </div>
         <div id="roll-nudge" class="abs" aria-hidden="true">
           <svg viewBox="0 0 60 70"><path d="M19 5h22v27h13L30 64 6 32h13z" fill="#ffd34d" stroke="#2b0f63" stroke-width="5" stroke-linejoin="round"/><path d="M24 10h6v24" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>
         </div>
@@ -113,10 +125,6 @@
           <img class="fill btn-bg" src="assets/ui/buttons/large-idle.webp" alt="">
           <span class="btn-label">Play</span>
         </button>
-        <button id="btn-howto" class="mid-btn abs">
-          <img class="fill btn-bg" src="assets/ui/buttons/medium-idle.webp" alt="">
-          <span class="btn-label">How to play</span>
-        </button>
       </section>
 
       <!-- ============ RULES OF THE GAME (mandatory before a new game; also reachable from the pause menu) ============ -->
@@ -147,7 +155,7 @@
             </div>
           </div>
           <div id="rules-dots"><i></i><i></i><i></i><i></i></div>
-          <button id="rules-prev" class="icon-btn" aria-label="Previous"><img src="assets/ui/icons/retry.webp" alt=""></button>
+          <button id="rules-prev" class="mid-btn" aria-label="Back"><img class="fill btn-bg" src="assets/ui/buttons/medium-idle.webp" alt=""><span class="btn-label">Back</span></button>
           <button id="rules-next" class="mid-btn" aria-label="Next">
             <img class="fill btn-bg" src="assets/ui/buttons/medium-idle.webp" alt="">
             <span class="btn-label">Next</span>
@@ -166,7 +174,6 @@
           <button class="mid-btn" id="btn-restart"><img class="fill btn-bg" src="assets/ui/buttons/medium-idle.webp" alt=""><span class="btn-label">Restart</span></button>
           <button class="mid-btn" id="btn-home"><img class="fill btn-bg" src="assets/ui/buttons/medium-idle.webp" alt=""><span class="btn-label">Home</span></button>
           <div id="pause-extras">
-            <button class="icon-btn" id="btn-music" aria-label="Music on/off"><img src="assets/ui/icons/music.webp" alt=""></button>
             <button class="icon-btn" id="btn-rules" aria-label="Rules" data-cap="Rules">
               <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 6h26l10 10v40a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#ffc531" stroke="#2b1550" stroke-width="5" stroke-linejoin="round"/><path d="M42 6v10h10" fill="#ffe17a" stroke="#2b1550" stroke-width="4" stroke-linejoin="round"/><path d="M21 28h22M21 38h22M21 48h14" stroke="#2b1550" stroke-width="5" stroke-linecap="round"/></svg>
             </button>

@@ -104,11 +104,13 @@ body.no-fade .overlay-screen, body.no-fade .modal, body.no-fade #coach { transit
 }
 
 #topbar { display: flex; justify-content: flex-end; }
+#topbar { gap: 16px; }
 #topbar .icon-btn { width: 84px; height: 82px; flex: none; }
+#topbar .icon-btn > svg { position: absolute; left: 21%; top: 19%; width: 58%; height: 58%; pointer-events: none; }
 
 /* ---------- player cards ---------- */
 .player-card { transform-origin: 30% 50%; transition: filter .35s ease; }
-.player-card.active { animation: card-glow 1.6s ease-in-out infinite alternate; }
+.player-card.active { filter: drop-shadow(0 0 14px rgba(255, 214, 90, .9)); }   /* a still glow: the old pulsing one re-painted a blurred shadow every frame */
 .player-card:not(.active) { filter: saturate(.75) brightness(.92); }
 @keyframes card-glow { from { filter: drop-shadow(0 0 4px rgba(255, 214, 90, .5)); } to { filter: drop-shadow(0 0 18px rgba(255, 214, 90, .95)); } }
 /* text sits inside the card's panel (right of the portrait ring), dark on the light panel */
@@ -278,14 +280,12 @@ body.no-fade .overlay-screen, body.no-fade .modal, body.no-fade #coach { transit
 .land #start-tagline { left: 360px; top: 462px; width: 1200px; height: 50px; }
 .land #start-student { left: 250px; top: 520px; width: 359px; height: 380px; }
 .land #start-computer { left: 1330px; top: 520px; width: 305px; height: 380px; }
-.land #btn-play { left: 770px; top: 560px; width: 380px; height: 196px; }
-.land #btn-howto { left: 810px; top: 790px; width: 300px; height: 150px; }
+.land #btn-play { left: 770px; top: 640px; width: 380px; height: 196px; }
 .port #start-logo { left: 60px; top: 200px; width: 960px; height: 417px; }
 .port #start-tagline { left: 40px; top: 650px; width: 1000px; height: 100px; font-size: 40px; line-height: 1.2; }
 .port #start-student { left: 90px; top: 1220px; width: 359px; height: 380px; }
 .port #start-computer { left: 690px; top: 1220px; width: 305px; height: 380px; }
-.port #btn-play { left: 330px; top: 800px; width: 420px; height: 216px; }
-.port #btn-howto { left: 375px; top: 1040px; width: 330px; height: 166px; }
+.port #btn-play { left: 330px; top: 900px; width: 420px; height: 216px; }
 
 /* ---------- rules of the game ---------- */
 #rules-panel { z-index: 2; }
@@ -316,7 +316,8 @@ body.no-fade .overlay-screen, body.no-fade .modal, body.no-fade #coach { transit
 #rules-dots { position: absolute; left: 0; right: 0; bottom: 22%; display: flex; justify-content: center; gap: 16px; }
 #rules-dots i { width: 22px; height: 22px; border-radius: 50%; background: #c9c3d6; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2), 0 0 0 3px #3a2370; }
 #rules-dots i.on { background: var(--gold); }
-#rules-prev { position: absolute; left: 11%; bottom: 6.5%; width: 96px; height: 94px; }
+#rules-prev { position: absolute; left: 11%; bottom: 5.5%; width: 240px; height: 120px; }
+#rules-prev .btn-bg { filter: hue-rotate(-40deg) saturate(1.1); }
 #rules-next { position: absolute; right: 11%; bottom: 5.5%; width: 280px; height: 140px; }
 #rules-close { position: absolute; right: 4%; top: 4%; width: 80px; height: 78px; }
 
@@ -427,7 +428,8 @@ body[data-mode="land"][data-tutorial] #topbar { visibility: hidden; }
 body[data-tut-roll] #btn-roll, body[data-tut-roll] #tray { z-index: 33; }
 
 /* ---------- tap to start ---------- */
-#screen-tap { z-index: 95; display: none; overflow: hidden; cursor: pointer; }
+#screen-tap { z-index: 95; display: none; overflow: hidden; }
+#btn-tap { cursor: pointer; }
 #screen-tap.open { display: block; }
 #tap-bg { background: radial-gradient(120% 90% at 50% 30%, #1d5fa8 0%, #0b2f63 45%, #03102b 100%); }
 #tap-bubbles i { position: absolute; bottom: -40px; border-radius: 50%; border: 3px solid rgba(190, 235, 255, .55);
@@ -476,7 +478,9 @@ body[data-tut-roll] #btn-roll, body[data-tut-roll] #tray { z-index: 33; }
   color: #fff; background: rgba(20, 10, 60, .55); padding: 10px 24px; border-radius: 999px; box-shadow: 0 0 0 3px rgba(255, 214, 90, .8);
 }
 #wipe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 300; display: none; pointer-events: none; overflow: visible; }
-body[data-screen="tap"] #screen-game, body[data-screen="intro"] #screen-game, body[data-screen="start"] #screen-game { visibility: hidden; }
+body[data-screen="tap"] #screen-game, body[data-screen="intro"] #screen-game { visibility: hidden; }
+/* on the start screen the board is already drawn (almost invisible) behind the rules, so entering play does not have to paint it for the first time */
+body[data-screen="start"] #screen-game { opacity: .004; }
 
 /* ---------- pick the square ---------- */
 body[data-picking] #board-wrap { cursor: pointer; touch-action: none; }
@@ -536,7 +540,8 @@ body[data-picking] #board-wrap { cursor: pointer; touch-action: none; }
 .gt-row { position: relative; display: block; font-weight: 700; white-space: nowrap; line-height: 1.02; }
 .gt-row > i, .gt-row > b { display: block; font-style: normal; font-weight: 700; }
 .gt-row > i { position: absolute; inset: 0; color: #4a1fa0; -webkit-text-stroke: .3em #4a1fa0; text-shadow: 0 .12em 0 #2a0f66, 0 0 .05em #2a0f66; }
-.gt-row > b { position: relative; color: transparent; -webkit-background-clip: text; background-clip: text; }
+.gt-row > b { position: relative; color: transparent; -webkit-background-clip: text; background-clip: text; padding-bottom: .22em; margin-bottom: -.22em; }
+.gt-row > i { padding-bottom: .22em; }
 .gt-1 { font-size: 10.6cqw; }
 .gt-1 > b { background-image: linear-gradient(#fffbd2 0 28%, #ffe04a 28% 52%, #ffb21c 52% 82%, #f58a0c 82%); }
 .gt-ladder { display: inline-block; height: 1.02em; width: .76em; vertical-align: -.15em; margin: 0 .03em 0 .06em; overflow: visible; }
@@ -547,7 +552,8 @@ body[data-picking] #board-wrap { cursor: pointer; touch-action: none; }
 .gt-snake { position: absolute; width: 15cqw; height: auto; top: 0; margin-top: 3cqw; filter: drop-shadow(0 .5cqw 0 rgba(0,0,0,.25)); animation: gt-bob 2.4s ease-in-out infinite; }
 .gt-l { left: 0; } .gt-r { right: 0; animation-delay: -1.2s; transform: scaleX(-1); }
 .gt-badge { position: absolute; top: 50%; margin-top: 3cqw; width: 8cqw; height: 8cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-size: 7.4cqw; line-height: 1; color: #fff; -webkit-text-stroke: .3cqw #3a1a80; paint-order: stroke fill; border: .5cqw solid #fff; box-shadow: 0 .6cqw 0 rgba(0,0,0,.28); animation: gt-bob 2.4s ease-in-out infinite; }
+  border: .5cqw solid #fff; box-shadow: 0 .6cqw 0 rgba(0,0,0,.28); animation: gt-bob 2.4s ease-in-out infinite; }
+.gt-badge svg { width: 62%; height: 62%; display: block; filter: drop-shadow(0 0 .3cqw #3a1a80); }
 .gt-pl { left: 4%; background: linear-gradient(#ffb340, #f0700c); }
 .gt-mi { right: 4%; background: linear-gradient(#4fb3ff, #1f63d8); animation-delay: -1.2s; }
 @keyframes gt-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.2cqw; } }
@@ -577,3 +583,29 @@ body[data-picking] #board-wrap { cursor: pointer; touch-action: none; }
 .hr-ribbon span { white-space: nowrap; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 5.2cqw; letter-spacing: .06em; color: #fff; text-shadow: 0 .4cqw 0 #2a0f66; }
 .hr-clip { inset: 0; overflow: hidden; pointer-events: none; }
 .hr-shine { inset: 0; position: absolute; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%); mix-blend-mode: overlay; width: 100%; height: 100%; }
+
+/* ---------- hand nudge (one style everywhere) ---------- */
+#ui-hand { position: absolute; left: 0; top: 0; z-index: 400; pointer-events: none; font-size: 64px; line-height: 1; opacity: 0; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
+#ui-hand span { display: block; animation: hand-tap .8s ease-in-out infinite; }
+#ui-hand[data-dir="down"] span { animation-name: hand-tap-down; }
+@keyframes hand-tap-down { 0%, 100% { transform: translateY(10px); } 45% { transform: translateY(-8px) scale(1.08); } }
+/* "Tap a square" is an instruction, not a button */
+#btn-roll.is-info { pointer-events: none; opacity: .62; cursor: default; filter: saturate(.7); }
+#btn-roll.is-info::before, #btn-roll.is-info::after { display: none; }
+
+/* ---------- goal progress (−50 … +50) and the snake/ladder tag key ---------- */
+#progress { z-index: 6; pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 14px; }
+.pg-label { font-size: 25px; font-weight: 700; color: #fff; -webkit-text-stroke: 5px #2b1550; paint-order: stroke fill; text-align: center; }
+.pg-label b { color: #ffd34d; }
+.pg-track { position: relative; height: 24px; border-radius: 12px; background: linear-gradient(90deg, #1f78c8 0 50%, #e8c46a 50%); border: 4px solid #2b1550; box-shadow: 0 3px 0 rgba(0,0,0,.3); margin: 6px 14px 20px; }
+.pg-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 8px 0 0 8px; background: rgba(255,255,255,.28); }
+.pg-zero { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #2b1550; }
+.pg-dot { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 4px solid #fff; left: 50%; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.pg-dot.s { background: #ff7a59; z-index: 2; } .pg-dot.c { background: #7b4dff; }
+.pg-end { position: absolute; top: 26px; font-size: 20px; font-weight: 700; color: #fff; -webkit-text-stroke: 4px #2b1550; paint-order: stroke fill; transform: translateX(-50%); }
+.pg-end.l { left: 0; } .pg-end.z { left: 50%; } .pg-end.r { left: 100%; }
+#legend { z-index: 6; pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 20px; font-weight: 600; color: #fff; -webkit-text-stroke: 4px #2b1550; paint-order: stroke fill; padding-left: 20px; }
+.port #legend { flex-direction: row; justify-content: center; gap: 28px; font-size: 24px; }
+.lg { font-style: normal; display: inline-block; min-width: 62px; text-align: center; padding: 1px 8px; margin-right: 8px; border-radius: 10px; border: 3px solid #fff; -webkit-text-stroke: 0; color: #fff; font-weight: 700; }
+.lg.lad { background: #c8791f; } .lg.snk { background: #1f63d8; }
+body[data-tutorial] #progress, body[data-tutorial] #legend { visibility: hidden; }
