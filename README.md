@@ -53,7 +53,7 @@ The swap happens while the wave fully covers the stage, so resets never show, an
 - The token whose turn it is gets a glowing ring, and the active player card glows. There is no turn banner or ribbon text.
 - **Space** rolls or hops. **Enter** does too, unless another button has focus. **Esc** pauses, or closes the rules sheet if it was opened from the pause menu.
 - Corner buttons: **Back** (opens the menu) and **Pause**. The pause menu holds Resume, Restart, Home, **Rules** and **How to play**. There is no sound button; closing Rules returns to the pause menu. The game pauses itself when the tab or window loses focus.
-- The right column shows a **Goal: reach +50** progress bar (both explorers) and a key for the ladder/snake tags. A tapping hand nudges the next action (Tap to start, Play, Next, Roll, the explorer when a pick stalls).
+- The right column shows a **Goal: reach +50** progress bar (both explorers) The board itself is kept clean: snakes and ladders are flat (no number tags, no shadows) and only the two counters have a little 3-D look (lit edge, round base, contact shadow). A tapping hand nudges the next action (Tap to start, Play, Next, Roll, the explorer when a pick stalls).
 
 ## Opening cinematic
 Every load opens with a ~7 s intro: you rise from the deep sea, a ladder bursts out of the water, snakes appear, the title slams in, both explorers land on the jetty, and an integer ticker counts −50 → +50. Then an SVG wave sweeps you to the start screen. **Skip ›** (or `?nointro`) jumps past it. Code: `js/intro.js`.

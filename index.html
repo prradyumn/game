@@ -19,6 +19,7 @@
     <div id="stage" class="land">
 
       <!-- ============ GAME SCREEN ============ -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tok3d" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="20" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="sp"/><feComposite in="SourceGraphic" in2="sp" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0"/></filter></svg>
       <section id="screen-game" class="screen">
 
         <div id="topbar" class="abs">
@@ -87,10 +88,6 @@
           <div class="pg-label">Goal: reach <b>+50</b> first</div>
           <div class="pg-track"><i class="pg-fill"></i><u class="pg-zero"></u><b class="pg-dot c"></b><b class="pg-dot s"></b>
             <span class="pg-end l">−50</span><span class="pg-end z">0</span><span class="pg-end r">+50</span></div>
-        </div>
-        <div id="legend" class="abs">
-          <span><i class="lg lad">+22</i> Ladder tag: move forward that many</span>
-          <span><i class="lg snk">−20</i> Snake tag: slide back that many</span>
         </div>
         <div id="roll-nudge" class="abs" aria-hidden="true">
           <svg viewBox="0 0 60 70"><path d="M19 5h22v27h13L30 64 6 32h13z" fill="#ffd34d" stroke="#2b0f63" stroke-width="5" stroke-linejoin="round"/><path d="M24 10h6v24" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>

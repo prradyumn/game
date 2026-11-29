@@ -204,7 +204,6 @@
     const [rw, rh] = rail && rail.naturalWidth ? [rail.naturalWidth, rail.naturalHeight] : A.size(set + 'rail');
     ctx.save();
     ctx.translate(b.x, b.y); ctx.rotate(theta);
-    ctx.shadowColor = 'rgba(10,20,40,0.35)'; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 8; ctx.shadowBlur = 6;
     // rungs first, rails on top hide the rung ends
     const rungKeys = ['rung-01', 'rung-02', 'rung-03'];
     let i = 0;
@@ -264,8 +263,6 @@
     const pts = s.pts;
     const poly = snakePolygon(pts, st.w);
     ctx.save();
-    // drop shadow
-    ctx.save(); ctx.translate(6, 9); tracePoly(ctx, poly, pts); ctx.fillStyle = 'rgba(8,18,40,0.28)'; ctx.fill(); ctx.restore();
     // outline + base
     tracePoly(ctx, poly, pts);
     ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = st.line; ctx.stroke();
@@ -418,30 +415,8 @@
       s.headEl = wrap; s.headImg = img;
       blocked.push({ x: c.x - w / 2, y: c.y - h / 2 - 4, w, h });
     });
-    // snake tags just below the head, ladder tags at the foot
-    SNAKES.forEach(s => {
-      const tk = `snakes/${s.kind}/value-tag`;
-      const tw = 72, th = A.hForW(tk, tw);
-      const start = Math.min(s.pts.total * 0.4, 70);
-      const box = placeTag(d => along(s.pts, Math.min(1, (start + d) / s.pts.total)), Math.max(0, s.pts.total * 0.6 - start), tw, th, blocked);
-      const tag = document.createElement('div');
-      tag.className = 'value-tag snake-tag';
-      place(tag, box.x, box.y, tw, th);
-      tag.innerHTML = `<img src="${A.url(tk)}" alt=""><span>${fmt(s.to - s.from)}</span>`;
-      tags.appendChild(tag); s.tagEl = tag;
-    });
-    LADDERS.forEach(l => {
-      const e = ladderEnds(l);
-      const tk = l.from < 0 ? 'ladders/wet/value-tag' : 'ladders/dry/value-tag';
-      const tw = l.from < 0 ? 63 : 53, th = A.hForW(tk, tw);
-      const L = Math.hypot(e.ct.x - e.cb.x, e.ct.y - e.cb.y);
-      const box = placeTag(d => ({ x: e.cb.x + e.ux * (d + 10), y: e.cb.y + e.uy * (d + 10) }), L * 0.6, tw, th, blocked);
-      const tag = document.createElement('div');
-      tag.className = 'value-tag ladder-tag' + (l.from < 0 ? ' wet' : ' dry');
-      place(tag, box.x, box.y, tw, th);
-      tag.innerHTML = `<img src="${A.url(tk)}" alt=""><span>${fmt(l.to - l.from)}</span>`;
-      tags.appendChild(tag); l.tagEl = tag;
-    });
+    // no value tags: the board stays uncluttered (the +/- of a ladder or snake is shown in the toast when it is used)
+    SNAKES.forEach(x => { x.tagEl = null; }); LADDERS.forEach(x => { x.tagEl = null; });
   }
 
   function drawPieces() {

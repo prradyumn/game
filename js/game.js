@@ -16,7 +16,7 @@
       this.scale = IDLE_H[who] / idle[1];
       const el = document.createElement('div');
       el.className = 'token ' + who; el.id = 'token-' + who;
-      el.innerHTML = `<i class="token-ring"></i><img class="token-shadow" src="${A.url('dice/sign-kit/shadow')}" alt="">` +
+      el.innerHTML = `<i class="token-ring"></i><i class="token-base"></i><img class="token-shadow" src="${A.url('dice/sign-kit/shadow')}" alt="">` +
         `<svg class="token-marker" viewBox="0 0 60 70" style="top:${-IDLE_H[who] - 66}px"><path d="M19 5h22v27h13L30 64 6 32h13z" stroke-width="6" stroke-linejoin="round"/></svg>`;
       $('board-tokens').appendChild(el);
       this.el = el;
@@ -159,7 +159,6 @@
     AU.play('snake');
     B.setHead(s, 'alert');
     gsap.fromTo(s.headEl, { scale: 1 }, { scale: 1.3, duration: 0.2, yoyo: true, repeat: 1, ease: 'back.out(3)' });
-    gsap.fromTo(s.tagEl, { scale: 1 }, { scale: 1.35, duration: 0.25, yoyo: true, repeat: 1 });
     t.setPose('worried');
     UI.toast(`Snake! <b class="minus">${B.fmt(s.to - s.from)}</b>`, 'bad');
     await guard(UI.wait(0.6));
@@ -186,7 +185,6 @@
   async function climbLadder(t, l, guard) {
     AU.play('ladder');
     t.setPose('happy');
-    gsap.fromTo(l.tagEl, { scale: 1 }, { scale: 1.35, duration: 0.25, yoyo: true, repeat: 1 });
     UI.toast(`Ladder! <b class="plus">${B.fmt(l.to - l.from)}</b>`, 'good');
     await guard(UI.wait(0.5));
     const pts = B.ladderPath(l);

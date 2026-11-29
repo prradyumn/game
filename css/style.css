@@ -156,7 +156,7 @@ body.no-fade .overlay-screen, body.no-fade .modal, body.no-fade #coach { transit
 .cell-label.neg.mark { color: #8fe3ff; -webkit-text-stroke-color: #0d2350; }
 .cell-label.neg { color: #e8f7ff; -webkit-text-stroke-color: #082044; }
 .decor { position: absolute; }
-.snake-head { position: absolute; transform-origin: 50% 70%; filter: drop-shadow(3px 5px 2px rgba(8,18,40,.3)); }
+.snake-head { position: absolute; transform-origin: 50% 70%; }   /* flat, like the snake body: no shadow */
 .snake-head img { position: absolute; left: 0; top: 0; }
 .value-tag { position: absolute; transform-origin: 50% 50%; filter: drop-shadow(2px 3px 1px rgba(8,18,40,.35)); }
 .value-tag img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -170,7 +170,9 @@ body.no-fade .overlay-screen, body.no-fade .modal, body.no-fade #coach { transit
 
 .token { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .token-body { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.token-img { position: absolute; filter: drop-shadow(0 2px 0 rgba(0,0,0,.15)); visibility: hidden; }
+.token-img { position: absolute; filter: url(#tok3d) drop-shadow(0 5px 2px rgba(0,0,0,.4)); visibility: hidden; }   /* lit edge + contact shadow: the counters read as little 3-D figures on the flat board */
+.token-base { position: absolute; left: -32px; top: -12px; width: 64px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #ffb59f, #e8573a 70%); box-shadow: 0 5px 0 #98301b, 0 9px 5px rgba(0,0,0,.4), inset 0 -3px 3px rgba(0,0,0,.18); }
+.token.computer .token-base { background: radial-gradient(ellipse at 50% 30%, #c9a8ff, #6f3fe0 70%); box-shadow: 0 5px 0 #3d1f94, 0 9px 5px rgba(0,0,0,.4), inset 0 -3px 3px rgba(0,0,0,.18); }
 .token-img.on { visibility: visible; }
 .token-shadow { position: absolute; opacity: .55; }
 .token[data-pose="underwater"] .token-shadow { opacity: .25; }
@@ -604,8 +606,4 @@ body[data-picking] #board-wrap { cursor: pointer; touch-action: none; }
 .pg-dot.s { background: #ff7a59; z-index: 2; } .pg-dot.c { background: #7b4dff; }
 .pg-end { position: absolute; top: 26px; font-size: 20px; font-weight: 700; color: #fff; -webkit-text-stroke: 4px #2b1550; paint-order: stroke fill; transform: translateX(-50%); }
 .pg-end.l { left: 0; } .pg-end.z { left: 50%; } .pg-end.r { left: 100%; }
-#legend { z-index: 6; pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 20px; font-weight: 600; color: #fff; -webkit-text-stroke: 4px #2b1550; paint-order: stroke fill; padding-left: 20px; }
-.port #legend { flex-direction: row; justify-content: center; gap: 28px; font-size: 24px; }
-.lg { font-style: normal; display: inline-block; min-width: 62px; text-align: center; padding: 1px 8px; margin-right: 8px; border-radius: 10px; border: 3px solid #fff; -webkit-text-stroke: 0; color: #fff; font-weight: 700; }
-.lg.lad { background: #c8791f; } .lg.snk { background: #1f63d8; }
-body[data-tutorial] #progress, body[data-tutorial] #legend { visibility: hidden; }
+body[data-tutorial] #progress { visibility: hidden; }

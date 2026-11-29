@@ -19,7 +19,6 @@
         // right column, evenly spaced: Pause pinned top-right; cards (+ turn ribbon), dice tray, Roll
         'topbar':        { x: 1700, y: 24,  w: 200, h: 84 },
         'progress':      { x: 1372, y: 318, w: 528, h: 84 },
-        'legend':        { x: 1372, y: 1002, w: 528, h: 70 },
         'card-student':  { x: 1372, y: 170, w: 258, h: ar('ui/panels/player-student-active', 258) },
         'card-computer': { x: 1642, y: 170, w: 258, h: ar('ui/panels/player-computer-active', 258) },
         'tray':          { x: 1471, y: 408, w: 330, h: ar('dice/sign-kit/tray', 330) },
@@ -35,7 +34,6 @@
       port: {
         'topbar':        { x: 850,  y: 40,  w: 200, h: 84 },
         'progress':      { x: 40,   y: 54,  w: 780, h: 90 },
-        'legend':        { x: 34,   y: 1284, w: 1012, h: 36 },
         'card-student':  { x: 140,  y: 168, w: 330, h: ar('ui/panels/player-student-active', 330) },
         'card-computer': { x: 610,  y: 168, w: 330, h: ar('ui/panels/player-computer-active', 330) },
         'board-wrap':    { x: 34,   y: 352, w: 1012, h: 930 },
